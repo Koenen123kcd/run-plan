@@ -266,7 +266,7 @@ function render(){
   $('runs').innerHTML=[...w.runs].sort((a,b)=>eff(cur,a)-eff(cur,b)).map(r=>{
     const id=rid(cur,r),e=eff(cur,r),day=dt(w,e),dn=!!st.done[id];
     const pick=r.type==='race'?'':'<p class="pl">Run day</p><div class="pick">'+DN.map((n,d)=>'<button data-mv="'+id+'" data-d="'+d+'" aria-pressed="'+(d===e)+'" class="'+(d===r.d?'sug':'')+'" aria-label="'+n+(d===r.d?' (suggested)':'')+'">'+n+'</button>').join('')+'</div>';
-    const steps=r.steps.map(s=>'<li class="'+(s===W?'walk':'')+'">'+esc(s)+'</li>').join('');
+    let sn=0;const steps=r.steps.map(s=>s===W?'<li class="walk">'+esc(s)+'</li>':'<li value="'+(++sn)+'">'+esc(s)+'</li>').join('');
     const href=FORM_URL?esc(FORM_URL):'#log';
     return '<article class="run"><div class="rh '+r.type+'"><div class="km">'+r.km+'<small> km</small></div><div><p>'+DN[e]+' '+fd(day)+(e!==r.d?' · moved from '+DN[r.d]:'')+'</p><h3>'+esc(r.name)+'</h3></div></div><div class="rb">'+pick+'<div class="meta"><span>Pace <b>'+esc(r.pace)+'</b></span><span>Takes <b>'+esc(r.time)+'</b></span></div><ol>'+steps+'</ol>'+(r.tip?'<p class="tip">'+esc(r.tip)+'</p>':'')+
       '<div class="acts"><button class="done" data-done="'+id+'" aria-pressed="'+dn+'">'+(dn?'✓ Done':'Mark as done')+'</button><a class="send" href="'+href+'"'+(FORM_URL?' target="_blank" rel="noopener"':'')+'>Send to Floris</a></div></div></article>'}).join('')+
