@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road to Maasmechelen</title>
+<meta name="claude:search" content="A personal running plan page for a 14 km off-road race in February. Shows each week's three runs with step-by-step instructions and rest days, lets the runner tick runs off and move them to other days, and links to a Google Form for sending in run results and screenshots. Soft pastel look in cream, pink, mint and lime, like a running shoe. Also called a training schedule or running log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#231a16);--card:light-dark(#fffdf8,#30241f);--ink:light-dark(#4a362a,#f6ece4);--mut:light-dark(#8a7466,#cdb8ab);--pink:#ebc3d4;--pinkd:#d98fb2;--mint:#7fd8c6;--lime:#e4e14e;--brown:#5e4636;--line:light-dark(#eadfd0,#4a3a32);--dk:#4a362a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px}
+:focus-visible{outline:3px solid var(--pinkd);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pink);color:var(--dk);padding:30px 0 0}
+.hero h1{font-size:clamp(36px,9vw,54px)}
+.hero p{margin:4px 0 0;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.stat{background:#fffdf8cc;border-radius:18px;padding:10px 12px}
+.stat b{display:block;font:800 clamp(28px,7vw,38px)/1 "Baloo 2",sans-serif}
+.stat span{font-size:14px;font-weight:600}
+.bar{height:12px;background:#fffdf8aa;border-radius:999px;margin:14px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--lime));border-radius:999px}
+.sole{display:block;width:100%;height:46px;margin-top:16px}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <h1>Road to Maasmechelen</h1>
+    <p>14 km off-road · Sunday 21 February 2027</p>
+    <div class="stats">
+      <div class="stat"><b id="sDays">–</b><span>days to go</span></div>
+      <div class="stat"><b id="sRuns">0/27</b><span>runs done</span></div>
+      <div class="stat"><b id="sKm">0</b><span>km run</span></div>
+    </div>
+    <div class="bar"><i id="sBar"></i></div>
+  </div>
+  <svg class="sole" viewBox="0 0 900 46" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 18 C200 0 400 30 600 14 S820 6 900 16 L900 46 L0 46Z" fill="var(--lime)"/>
+    <path d="M0 28 C200 12 400 40 600 26 S820 18 900 28 L900 46 L0 46Z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<style>
+.weeknav{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+.weeknav h2{flex:1;font-size:clamp(28px,6vw,36px)}
+.weeknav small{display:block;font:600 15px Nunito,sans-serif;color:var(--mut)}
+.nb{width:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:22px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.chips button{flex:none;min-width:48px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;scroll-snap-align:start;font-weight:700}
+.chips button[aria-current=true]{background:var(--pinkd);border-color:var(--pinkd);color:#fff}
+.chips button.done{border-color:var(--mint)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}
+.day{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 2px;text-align:center;font-size:13px;color:var(--mut)}
+.day b{display:block;font:800 19px "Baloo 2",sans-serif;color:var(--ink)}
+.day.run{border:0;color:var(--dk)}.day.run b{color:var(--dk)}
+.day.long{background:var(--mint)}.day.steady{background:var(--pink)}.day.short{background:var(--lime)}.day.easy{background:#c9ece3}.day.race{background:var(--pinkd);color:#fff}.day.race b{color:#fff}
+.day.today{outline:3px solid var(--ink);outline-offset:1px}
+.day .ok{display:block;font-size:13px;font-weight:700}
+.tip{font-size:14px;color:var(--mut);margin:8px 0 0}
+.warn{background:light-dark(#fdeaf2,#4a2a38);border-left:5px solid var(--pinkd);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:15px}
+</style>
+<main class="wrap">
+  <div class="weeknav">
+    <button class="nb" id="prev" aria-label="Previous week">‹</button>
+    <h2 id="wTitle">Week</h2>
+    <button class="nb" id="next" aria-label="Next week">›</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="strip" id="strip"></div>
+  <p class="tip" style="margin:-6px 0 12px">This is the suggested week. Running on another day? Tap that day on the run's card (the dot marks the suggested day).</p>
+  <div class="warn" id="warn" hidden></div>
+
+<style>
+.runs{display:grid;gap:14px}
+.run{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden}
+.rh{display:flex;align-items:center;gap:14px;padding:14px 18px;color:var(--dk)}
+.rh.long{background:var(--mint)}.rh.steady{background:var(--pink)}.rh.short{background:var(--lime)}.rh.easy{background:#c9ece3}.rh.race{background:var(--pinkd);color:#fff}
+.rh .km{font:800 42px/1 "Baloo 2",sans-serif}
+.rh .km small{font-size:18px}
+.rh h3{font-size:25px}
+.rh p{margin:0;font-size:14px;font-weight:700}
+.rb{padding:12px 18px 18px}
+.pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.pick button{min-height:40px;padding:0;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:700;position:relative}
+.pick button.sug::after{content:"";position:absolute;bottom:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--pinkd)}
+.pick button[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.pl{font-size:13px;color:var(--mut);margin:0 0 4px;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin-bottom:8px}
+.meta b{color:var(--ink)}
+.rb ol{margin:0;padding-left:22px}
+.rb ol li{margin:3px 0}
+.rb ol li.walk{color:var(--mut);list-style:none;margin-left:-22px;padding-left:22px;font-style:italic}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.done{border:2px solid var(--mint);background:transparent;color:var(--ink);font-weight:700}
+.done[aria-pressed=true]{background:var(--mint);color:var(--dk)}
+.send{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:var(--pinkd);color:#fff;font-weight:700;text-decoration:none;text-align:center;padding:0 10px}
+.rest{border:2px dashed var(--line);border-radius:18px;padding:10px 14px;color:var(--mut);font-size:15px}
+</style>
+  <div class="runs" id="runs"></div>
+
+<style>
+.logsec{margin:30px 0 0;background:var(--pink);border-radius:28px;padding:20px 18px;color:var(--dk)}
+.logsec h2{font-size:32px}
+.logsec>p{margin:4px 0 14px;font-weight:600}
+.formbox{background:#fffdf8;border-radius:20px;overflow:hidden}
+.formbox iframe{display:block;width:100%;height:1500px;border:0}
+.mock{padding:16px;display:grid;gap:12px;color:var(--dk)}
+.mock .q{border:2px solid #eadfd0;border-radius:14px;padding:10px 12px}
+.mock .q b{display:block;font-size:15px}
+.mock .f{margin-top:6px;border-bottom:2px solid #eadfd0;color:#a8968a;font-size:15px;padding:4px 0}
+.mock .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mock .opts span{border:2px solid #eadfd0;border-radius:999px;padding:2px 12px;font-size:14px}
+.mock .up{margin-top:6px;display:inline-block;border:2px solid var(--pinkd);color:var(--pinkd);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.mock .sub{justify-self:start;background:var(--pinkd);color:#fff;border-radius:999px;padding:8px 22px;font-weight:700}
+.mocknote{font-size:13px;color:#8a7466;text-align:center;margin:0;padding:0 16px 14px}
+</style>
+  <section class="logsec" id="log">
+    <h2>Send Floris your run</h2>
+    <p>Done a run? Fill this in and add your screenshot. It goes straight to Floris.</p>
+    <div class="formbox" id="formbox">
+      <div class="mock" aria-hidden="true">
+        <div class="q"><b>Which run?</b><div class="f">Week 1 · Long run (6 km)</div></div>
+        <div class="q"><b>Date</b><div class="f">dd/mm/yyyy</div></div>
+        <div class="q"><b>Km · Time · Avg heart rate</b><div class="f">6.1 · 47:20 · 154</div></div>
+        <div class="q"><b>How did it feel?</b><div class="opts"><span>Easy</span><span>Good</span><span>Hard</span><span>Too hard</span></div></div>
+        <div class="q"><b>Anything else?</b><div class="f">Walked once at 4 km…</div></div>
+        <div class="q"><b>Screenshot</b><span class="up">Add file</span></div>
+        <span class="sub">Submit</span>
+      </div>
+      <p class="mocknote">Preview: the real Google Form appears here once it's linked.</p>
+    </div>
+  </section>
+
+<style>
+.rules{margin:30px 0 44px}
+.rules h2{font-size:32px;margin-bottom:10px}
+.paces{display:grid;gap:8px;margin:0 0 12px}
+.pace{display:flex;align-items:center;gap:10px}
+.pace i{display:block;height:24px;border-radius:999px}
+.pace span{font-size:15px}
+.rules details{background:var(--card);border:2px solid var(--line);border-radius:18px;margin:8px 0;padding:0 16px}
+.rules summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.rules details p{margin:0 0 12px}
+footer{font-size:13px;color:var(--mut);text-align:center;padding:0 16px 30px}
+</style>
+  <section class="rules">
+    <h2>How to run it</h2>
+    <div class="paces">
+      <div class="pace"><i style="width:28%;background:var(--mint)"></i><span><b>Easy</b> 7:15–7:45/km · chat in full sentences</span></div>
+      <div class="pace"><i style="width:42%;background:var(--pink)"></i><span><b>Steady</b> 6:30–7:00/km · short sentences</span></div>
+      <div class="pace"><i style="width:56%;background:var(--lime)"></i><span><b>Intervals</b> about 6:00/km · a few words</span></div>
+    </div>
+    <details><summary>Warming up</summary><p>Walk briskly for 3–5 min, then 10 leg swings and 10 calf raises per leg. Run the first km at 7:45–8:00/km: it should feel almost too slow. Before a faster part, speed up smoothly for 10–15 sec two or three times.</p></details>
+    <details><summary>Walk breaks</summary><p>Take every break, even if you feel good. Walk briskly for 1 min, then start running again slowly. The walking comes on top of the km.</p></details>
+    <details><summary>Your week</summary><p>Suggested: Monday long, Wednesday steady, Saturday short. Move any run by tapping a day on its card. Keep a rest day before and after the long run if you can, and never run three days in a row. Two days in a row? Make the second one easy.</p></details>
+    <details><summary>Busy week or missed run</summary><p>Missing one run? Drop the short one. Missing two? Just do the long run. Missed the long run? Do it instead of the next steady run. Never cram missed runs into the next week. Protect the 9, 10 and 11 km long runs.</p></details>
+    <details><summary>Heart rate</summary><p>Aim for under about 160 on easy runs. It's a rough check: if you can chat comfortably, ignore the watch.</p></details>
+    <details><summary>Tired legs or pain</summary><p>Heavy legs: run the whole session easy, it still counts. Sharp, one-sided or bone pain: stop and get it checked.</p></details>
+    <details><summary>Race day</summary><p>Start at 7:30/km or slower. Run 5 + 5 + 4 km with a 1-min walk between, or walk the steep climbs instead. Last run by Wednesday, then rest. Check the start time with the organiser.</p></details>
+  </section>
+</main>
+<footer>Your ticks and moved days are saved on this phone only.</footer>
+
+<script>
+{
+// Paste the Google Form link here (the one ending in /viewform), between the quotes.
+const FORM_URL='https://tally.so/r/yXD7JW';
+
+const W='Walk 1 min';
+const L=(s,extra)=>{const out=[];s.forEach((k,i)=>{if(i)out.push(W);out.push('Run '+k+' km'+(i?'':' (first km = warm-up)'))});return {steps:out,tip:s.join(' + ')+' km running'+(extra?'. '+extra:'')}};
+const P={e:'7:15–7:45/km',s:'Easy, with parts at 6:30–7:00/km',i:'Easy, with quick bits at about 6:00/km',q:'Easy, with quick bits'};
+const weeks=[
+ {start:[2026,11,21],tag:'',runs:[
+  {d:0,type:'long',name:'Long run',km:6,pace:P.e,time:'45–50 min',...L([2,2,2])},
+  {d:2,type:'steady',name:'Fast finish',km:4,pace:P.s,time:'30 min',steps:['Warm-up: 1 km','Run 2 km easy','Run the last 1 km at 6:30–7:00/km']},
+  {d:5,type:'short',name:'Lamppost game',km:3,pace:P.q,time:'20–25 min',steps:['Warm-up: 1 km','Fast to the next lamppost, easy for two. Do this 6 times','Easy until you reach 3 km']}]},
+ {start:[2026,11,28],tag:'',runs:[
+  {d:0,type:'long',name:'Long run',km:7,pace:P.e,time:'55 min',...L([2,2,3])},
+  {d:2,type:'steady',name:'Steady run',km:4,pace:P.s,time:'30 min',steps:['Warm-up: 1 km','Run 2 km at 6:30–7:00/km','Run 1 km easy']},
+  {d:5,type:'short',name:'Song run',km:3,pace:P.q,time:'20–25 min',steps:['Warm-up: 1 km','Music on: run faster in each chorus, easy in the verses, for about 3 songs','Easy until you reach 3 km']}]},
+ {start:[2027,0,4],tag:'',runs:[
+  {d:0,type:'long',name:'Long run',km:8,pace:P.e,time:'60–65 min',...L([3,3,2],'Use forest paths if you can')},
+  {d:2,type:'steady',name:'Steady run',km:5,pace:P.s,time:'35–40 min',steps:['Warm-up: 1 km','Run 1 km easy','Run 2 km at 6:30–7:00/km','Run 1 km easy']},
+  {d:5,type:'short',name:'1-minute intervals',km:3,pace:P.i,time:'20–25 min',steps:['Warm-up: 1 km','1 min at about 6:00/km, then 1 min easy. Do this 5 times','Easy until you reach 3 km']}]},
+ {start:[2027,0,11],tag:'Down week',runs:[
+  {d:0,type:'long',name:'Checkpoint: 6 km, no walking',km:6,pace:'7:30/km or slower',time:'45–50 min',steps:['Warm-up: 1 km','Run 5 km at 7:30/km or slower, no walk breaks'],tip:'Managed it? You\'re on track. If not, slow down by another 15 sec per km.'},
+  {d:2,type:'easy',name:'Easy run',km:4,pace:P.e,time:'30 min',steps:['Warm-up: 1 km','Run 3 km easy, no walking']},
+  {d:5,type:'short',name:'No-watch run',km:3,pace:'By feel, easy',time:'20–25 min',steps:['Pick a new route and run 3 km easy','Start extra slow and don\'t check your pace']}]},
+ {start:[2027,0,18],tag:'',runs:[
+  {d:0,type:'long',name:'Long run',km:9,pace:P.e,time:'70 min',...L([3,3,3],'Use forest paths if you can')},
+  {d:2,type:'steady',name:'Steady run',km:5,pace:P.s,time:'35–40 min',steps:['Warm-up: 1 km','Run 3 km at 6:30–7:00/km','Run 1 km easy']},
+  {d:5,type:'short',name:'Hill sprints',km:4,pace:P.q,time:'30–35 min',steps:['Warm-up: at least 1 km, on the way to a hill','15 sec fast uphill, then walk back down. Do this 6 times','Easy until you reach 4 km']}]},
+ {start:[2027,0,25],tag:'',runs:[
+  {d:0,type:'long',name:'Long run',km:10,pace:P.e,time:'75–80 min',...L([4,3,3],'Use forest paths if you can')},
+  {d:2,type:'steady',name:'Steady run',km:5,pace:P.s,time:'35–40 min',steps:['Warm-up: 1 km','Run 1.5 km at 6:30–7:00/km','Run 1 km easy','Run 1.5 km at 6:30–7:00/km, then walk to cool down']},
+  {d:5,type:'short',name:'400s',km:4,pace:P.i,time:'30 min',steps:['Warm-up: 1 km','400 m at about 6:00/km (2:24), then 200 m easy. Do this 4 times','Easy until you reach 4 km'],tip:'Floris can pace you.'}]},
+ {start:[2027,1,1],tag:'',runs:[
+  {d:0,type:'long',name:'Longest run before the race',km:11,pace:P.e,time:'80–90 min',...L([4,4,3],'Forest paths and your race shoes')},
+  {d:2,type:'steady',name:'Steady run',km:6,pace:P.s,time:'45 min',steps:['Warm-up: 1 km','Run 1 km easy','Run 3 km at 6:30–7:00/km','Run 1 km easy']},
+  {d:5,type:'short',name:'Hill chase',km:4,pace:P.q,time:'30–35 min',steps:['Warm-up: at least 1 km, on the way to a hill','20 sec fast uphill: you start, Floris chases. Walk back down. Do this 6 times','Easy until you reach 4 km'],tip:'On your own? Same hills, no chase.'}]},
+ {start:[2027,1,8],tag:'Taper',runs:[
+  {d:0,type:'long',name:'Race rhythm practice',km:9,pace:P.e,time:'70 min',...L([5,4],'Keep it relaxed')},
+  {d:2,type:'steady',name:'Steady run',km:5,pace:P.s,time:'35–40 min',steps:['Warm-up: 1 km','Run 1 km easy','Run 2 km at 6:30–7:00/km','Run 1 km easy']},
+  {d:5,type:'short',name:'1-minute efforts',km:3,pace:P.i,time:'20–25 min',steps:['Warm-up: 1 km','1 min at about 6:00/km, then 90 sec easy. Do this 4 times','Easy until you reach 3 km']}]},
+ {start:[2027,1,15],tag:'Race week',runs:[
+  {d:0,type:'easy',name:'Easy run',km:4,pace:P.e,time:'30 min',steps:['Warm-up: 1 km','Run 3 km easy, no walking']},
+  {d:2,type:'short',name:'Wake-up run',km:3,pace:P.q,time:'20–25 min',steps:['Warm-up: 1 km','15 sec quick, then easy until recovered. Do this 4 times','Easy until you reach 3 km'],tip:'Then rest Thursday, Friday and Saturday.'},
+  {d:6,type:'race',name:'RACE: 14 km',km:14,pace:'7:30/km or slower',time:'1 h 45–1 h 50',steps:['Run 5 km, slower than feels right (first km = warm-up)',W,'Run 5 km',W,'Run 4 km to the finish'],tip:'Steep climb near a break? Walk there instead. Enjoy it!'}]}
+];
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dt=(w,d)=>new Date(w.start[0],w.start[1],w.start[2]+d);
+const fd=x=>x.getDate()+' '+MN[x.getMonth()];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const same=(a,b)=>a.getTime()===b.getTime();
+const rid=(wi,r)=>'w'+(wi+1)+'-'+DN[r.d].toLowerCase();
+const total=weeks.reduce((n,w)=>n+w.runs.length,0);
+
+const KEY='rtm-plan-v1';
+let st={done:{},moves:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={done:s.done||{},moves:s.moves||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const eff=(wi,r)=>{const m=st.moves[rid(wi,r)];return Number.isInteger(m)?m:r.d};
+
+let cur=0;
+for(let i=0;i<weeks.length;i++){if(today>=dt(weeks[i],0))cur=i}
+$('sDays').textContent=Math.max(0,Math.round((new Date(2027,1,21)-today)/864e5));
+
+if(FORM_URL){
+  $('formbox').innerHTML='<iframe title="Send your run" loading="lazy" src="'+esc('https://tally.so/embed/yXD7JW?hideTitle=1&transparentBackground=1&dynamicHeight=1')+'"></iframe>';
+}
+
+function stats(){
+  let n=0,km=0;
+  weeks.forEach((w,i)=>w.runs.forEach(r=>{if(st.done[rid(i,r)]){n++;km+=r.km}}));
+  $('sRuns').textContent=n+'/'+total;$('sKm').textContent=km;
+  $('sBar').style.width=Math.min(100,n/total*100)+'%';
+}
+function render(){
+  const w=weeks[cur];
+  $('wTitle').innerHTML='Week '+(cur+1)+(w.tag?' · '+esc(w.tag):'')+'<small>'+fd(dt(w,0))+' – '+fd(dt(w,6))+'</small>';
+  $('prev').disabled=cur===0;$('next').disabled=cur===weeks.length-1;
+  $('chips').innerHTML=weeks.map((x,i)=>'<button aria-current="'+(i===cur)+'" class="'+(x.runs.every(r=>st.done[rid(i,r)])?'done':'')+'" data-w="'+i+'">W'+(i+1)+'</button>').join('');
+  $('chips').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+  $('strip').innerHTML=DN.map((n,d)=>{
+    const rs=w.runs.filter(x=>eff(cur,x)===d),r=rs[0],day=dt(w,d),t=same(day,today)?' today':'';
+    if(!r)return '<div class="day'+t+'">'+n+'<b>'+day.getDate()+'</b>Rest</div>';
+    return '<div class="day run '+r.type+t+'">'+n+'<b>'+day.getDate()+'</b>'+rs.map(x=>x.km).join('+')+' km<span class="ok">'+(rs.every(x=>st.done[rid(cur,x)])?'✓ done':'')+'</span></div>'}).join('');
+  const ds=w.runs.map(x=>eff(cur,x)).sort((a,b)=>a-b),msg=[];
+  if(new Set(ds).size<ds.length)msg.push('Two runs on the same day: spread them out.');
+  for(let i=0;i+1<ds.length;i++){if(ds[i+1]-ds[i]===1){msg.push(i+2<ds.length&&ds[i+2]-ds[i+1]===1?'Three days in a row: move one run.':DN[ds[i]]+' and '+DN[ds[i+1]]+' are back to back: keep the second run easy.');break}}
+  $('warn').hidden=!msg.length;$('warn').textContent=msg.join(' ');
+  $('runs').innerHTML=[...w.runs].sort((a,b)=>eff(cur,a)-eff(cur,b)).map(r=>{
+    const id=rid(cur,r),e=eff(cur,r),day=dt(w,e),dn=!!st.done[id];
+    const pick=r.type==='race'?'':'<p class="pl">Run day</p><div class="pick">'+DN.map((n,d)=>'<button data-mv="'+id+'" data-d="'+d+'" aria-pressed="'+(d===e)+'" class="'+(d===r.d?'sug':'')+'" aria-label="'+n+(d===r.d?' (suggested)':'')+'">'+n+'</button>').join('')+'</div>';
+    const steps=r.steps.map(s=>'<li class="'+(s===W?'walk':'')+'">'+esc(s)+'</li>').join('');
+    const href=FORM_URL?esc(FORM_URL):'#log';
+    return '<article class="run"><div class="rh '+r.type+'"><div class="km">'+r.km+'<small> km</small></div><div><p>'+DN[e]+' '+fd(day)+(e!==r.d?' · moved from '+DN[r.d]:'')+'</p><h3>'+esc(r.name)+'</h3></div></div><div class="rb">'+pick+'<div class="meta"><span>Pace <b>'+esc(r.pace)+'</b></span><span>Takes <b>'+esc(r.time)+'</b></span></div><ol>'+steps+'</ol>'+(r.tip?'<p class="tip">'+esc(r.tip)+'</p>':'')+
+      '<div class="acts"><button class="done" data-done="'+id+'" aria-pressed="'+dn+'">'+(dn?'✓ Done':'Mark as done')+'</button><a class="send" href="'+href+'"'+(FORM_URL?' target="_blank" rel="noopener"':'')+'>Send to Floris</a></div></div></article>'}).join('')+
+    '<div class="rest">Rest on the other days. Walking and cycling are fine.</div>';
+  stats();
+}
+function go(i){cur=Math.max(0,Math.min(weeks.length-1,i));render()}
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>go(cur+1));
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)go(+b.dataset.w)});
+$('runs').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mv]');
+  if(m){st.moves[m.dataset.mv]=+m.dataset.d;save();render();return}
+  const d=e.target.closest('[data-done]');
+  if(d){const id=d.dataset.done;if(st.done[id])delete st.done[id];else st.done[id]=true;save();render()}
+});
+render();
+}
+</script>
+</body>
+</html>
